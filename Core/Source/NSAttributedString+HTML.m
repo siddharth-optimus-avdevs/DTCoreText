@@ -144,7 +144,22 @@
 	NSData *data = nil;
 	@try
 	{
-		data = [NSKeyedArchiver archivedDataWithRootObject:appendString];
+		if (@available(iOS 12.0, tvOS 12.0, macOS 10.14, *))
+		{
+			NSError *error = nil;
+			data = [NSKeyedArchiver archivedDataWithRootObject:appendString requiringSecureCoding:NO error:&error];
+			if (error)
+			{
+				data = nil;
+			}
+		}
+		else
+		{
+			#pragma clang diagnostic push
+			#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+			data = [NSKeyedArchiver archivedDataWithRootObject:appendString];
+			#pragma clang diagnostic pop
+		}
 	}
 	@catch (NSException *exception)
 	{
@@ -159,7 +174,22 @@
 	NSMutableAttributedString *appendString = nil;
 	@try
 	{
-		appendString = (NSMutableAttributedString *)[NSKeyedUnarchiver unarchiveObjectWithData:data];
+		if (@available(iOS 12.0, tvOS 12.0, macOS 10.14, *))
+		{
+			NSError *error = nil;
+			appendString = [NSKeyedUnarchiver unarchivedObjectOfClass:[NSMutableAttributedString class] fromData:data error:&error];
+			if (error)
+			{
+				appendString = nil;
+			}
+		}
+		else
+		{
+			#pragma clang diagnostic push
+			#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+			appendString = (NSMutableAttributedString *)[NSKeyedUnarchiver unarchiveObjectWithData:data];
+			#pragma clang diagnostic pop
+		}
 	}
 	@catch (NSException *exception)
 	{

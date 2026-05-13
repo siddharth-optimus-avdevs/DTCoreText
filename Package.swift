@@ -5,14 +5,18 @@ import PackageDescription
 let package = Package(
     name: "DTCoreText",
     platforms: [
-        .iOS(.v9),         //.v8 - .v13
+        .iOS("15.0"),       //.v8 - .v13
         .macOS(.v10_10),    //.v10_10 - .v10_15
         .tvOS(.v9),        //.v9 - .v13
     ],
     products: [
         .library(
             name: "DTCoreText",
-			// type: .dynamic,
+            type: .static,
+            targets: ["DTCoreText"]),
+        .library(
+            name: "DTCoreTextDynamic",
+            type: .dynamic,
             targets: ["DTCoreText"])
     ],
     dependencies: [
@@ -32,7 +36,8 @@ let package = Package(
         .testTarget(
             name: "DTCoreTextTests",
             dependencies: ["DTCoreText"],
-			path: "Test/Source",
+            path: "Test",
+            sources: ["Source"],
             resources: [
            		.copy("Resources")]
 			)

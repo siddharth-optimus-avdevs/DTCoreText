@@ -65,7 +65,7 @@ NSString *DTLinkButtonDidHighlightNotification = @"DTLinkButtonDidHighlightNotif
 	{
 		if (_showsTouchWhenHighlighted)
 		{
-			CGRect imageRect = [self contentRectForBounds:self.bounds];
+			CGRect imageRect = self.bounds;
 			
 			UIBezierPath *roundedPath = [UIBezierPath bezierPathWithRoundedRect:imageRect cornerRadius:3.0f];
 			CGContextSetGrayFillColor(ctx, 0.73f, 0.4f);
@@ -78,36 +78,19 @@ NSString *DTLinkButtonDidHighlightNotification = @"DTLinkButtonDidHighlightNotif
 
 - (void)_adjustBoundsIfNecessary
 {
+	// Intentionally left blank.
+	// Minimum touch size is handled in -pointInside:withEvent: without relying on
+	// deprecated UIButton layout APIs on iOS/tvOS 15+.
+}
+
+- (BOOL)pointInside:(CGPoint)point withEvent:(UIEvent *)event
+{
 	CGRect bounds = self.bounds;
-	CGFloat widthExtend = 0;
-	CGFloat heightExtend = 0;
-	
-	if (bounds.size.width < _minimumHitSize.width)
-	{
-		widthExtend = _minimumHitSize.width - bounds.size.width;
-	}
-	
-	if (bounds.size.height < _minimumHitSize.height)
-	{
-		heightExtend = _minimumHitSize.height - bounds.size.height;
-	}
-	
-	if (widthExtend>0 || heightExtend>0)
-	{
-		UIEdgeInsets edgeInsets = UIEdgeInsetsMake(ceil(heightExtend/2.0f), ceil(widthExtend/2.0f), ceil(heightExtend/2.0f), ceil(widthExtend/2.0f));
-		
-		// extend bounds by the calculated necessary edge insets
-		bounds.size.width += edgeInsets.left + edgeInsets.right;
-		bounds.size.height += edgeInsets.top + edgeInsets.bottom;
-		
-		// apply bounds and insets
-		self.bounds = bounds;
-		self.contentEdgeInsets = edgeInsets;
-	}
-	else
-	{
-		self.contentEdgeInsets = UIEdgeInsetsMake(0, 0, 0, 0);
-	}
+	CGFloat widthExtend = MAX(_minimumHitSize.width - bounds.size.width, 0.0f);
+	CGFloat heightExtend = MAX(_minimumHitSize.height - bounds.size.height, 0.0f);
+
+	CGRect hitBounds = CGRectInset(bounds, -ceil(widthExtend/2.0f), -ceil(heightExtend/2.0f));
+	return CGRectContainsPoint(hitBounds, point);
 }
 
 #pragma mark Notifications
